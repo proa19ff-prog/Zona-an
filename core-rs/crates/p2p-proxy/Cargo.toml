@@ -1,0 +1,26 @@
+[package]
+name = "p2p-proxy"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+librqbit.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+async-stream = "0.3"
+tempfile.workspace = true
+tokio-util = { version = "0.7", features = ["rt"] }
+uuid.workspace = true
+lru = "0.18"
+librqbit-core = { version = "=9.1.0", default-features = false, features = ["sha1-ring"] }
+
+reqwest.workspace = true
+hyper = { version = "1", features = ["server","http1"] }
+hyper-util = {version = "0.1",features=["tokio","service"]}
+futures-util = "0.3"

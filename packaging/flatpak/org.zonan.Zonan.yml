@@ -1,0 +1,26 @@
+app-id: org.zonan.Zonan
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: zonan
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-videos:ro
+modules:
+  - name: zonan
+    buildsystem: simple
+    build-commands:
+      - install -d /app/opt/zonan
+      - cp -r bundle/* /app/opt/zonan/
+      - install -Dm644 libcore_api.so /app/opt/zonan/lib/libcore_api.so
+      - ln -s /app/opt/zonan/zonan /app/bin/zonan
+    sources:
+      - type: dir
+        path: ../../app/build/linux/x64/release
+      - type: file
+        path: ../../core-rs/target/release/libcore_api.so

@@ -1,0 +1,3 @@
+# On x64 Windows aws-lc-sys can use its packaged objects when NASM is absent.
+[env]
+AWS_LC_SYS_PREBUILT_NASM = "1"

@@ -1,0 +1,11 @@
+/core-rs/target/
+/artifacts/
+/data/
+/core-rs/data/
+/app/android/app/src/main/jniLibs/
+portable.flag
+.env
+.env.*
+*.p12
+*.mobileprovision
+__pycache__/

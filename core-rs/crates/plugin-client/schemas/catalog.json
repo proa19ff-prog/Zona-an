@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "maxItems": 100,
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "year": {
+        "type": "integer",
+        "minimum": 1800,
+        "maximum": 2200
+      },
+      "poster": {
+        "type": "string",
+        "maxLength": 4096,
+        "pattern": "^https?://[^\\s]+$"
+      },
+      "official_url": {
+        "type": "string",
+        "maxLength": 4096,
+        "pattern": "^https?://[^\\s]+$"
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 8192
+      },
+      "rating": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "cast": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "franchises": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "genres": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "season": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "episode": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "title"
+    ]
+  }
+}

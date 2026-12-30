@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "maxItems": 100,
+  "items": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "maxLength": 4096,
+        "pattern": "^https?://[^\\s]+$"
+      },
+      "lang": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "format": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "required": [
+      "url",
+      "lang",
+      "label",
+      "format"
+    ]
+  }
+}
