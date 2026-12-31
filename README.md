@@ -6,6 +6,8 @@
 
 [Этап 1](docs/stage-1.md) · [Этап 2](docs/stage-2.md) · [Этапы 3–5](docs/stage-3-5.md) · [Подпись и релиз](docs/signing-and-release.md) · [Архитектура](docs/architecture.md) · [GitHub Actions](.github/workflows/ci.yml)
 
+[Редизайн, результаты проверки и ограничения](docs/ui-review.md)
+
 ## Быстрый запуск
 
 Из корня проекта выполните команды ниже. `demo` работает локально. `verify-demo` обращается к официальным архивам Blender и проверяет заголовки контейнеров через два локальных пира.

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/core_bridge.dart';
+import '../ui/theme.dart' show kAccent;
 import '../platform/android_platform_bridge.dart';
 import 'chapter_utils.dart';
 import 'playback_profile.dart';
@@ -416,6 +417,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final pad = widget.tv ? 36.0 : 14.0;
+    final insets = MediaQuery.paddingOf(context);
     final durMs = _state.duration.inMilliseconds;
     final posMs = _state.position.inMilliseconds.clamp(
       0,
@@ -471,7 +473,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   ),
                 if (_state.buffering)
                   const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF50E3B0)),
+                    child: CircularProgressIndicator(color: kAccent),
                   ),
                 if (_state.error != null)
                   Center(
@@ -501,7 +503,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xD90C141A),
+                          color: const Color(0xD91C1D23),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -520,8 +522,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     left: 0,
                     right: 0,
                     child: Container(
-                      color: const Color(0xC2080D12),
-                      padding: EdgeInsets.fromLTRB(pad, pad, pad, 12),
+                      color: const Color(0xC20E0F13),
+                      padding: EdgeInsets.fromLTRB(
+                        pad + insets.left,
+                        pad + insets.top,
+                        pad + insets.right,
+                        12,
+                      ),
                       child: Row(
                         children: [
                           IconButton(
@@ -545,20 +552,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               ),
                             ),
                           ),
-                          TextButton.icon(
+                          IconButton(
+                            tooltip: 'Сменить профиль · ${_profile.label}',
                             onPressed: _cycleProfile,
                             icon: Icon(
                               _profile == PlaybackProfile.potato
                                   ? Icons.bolt_rounded
                                   : Icons.tune_rounded,
-                              size: 18,
                               color: _profile == PlaybackProfile.potato
-                                  ? const Color(0xFF50E3B0)
+                                  ? kAccent
                                   : Colors.white70,
-                            ),
-                            label: Text(
-                              _profile.label,
-                              style: const TextStyle(color: Colors.white),
                             ),
                           ),
                           if (Platform.isAndroid)
@@ -594,8 +597,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     left: 0,
                     right: 0,
                     child: Container(
-                      color: const Color(0xCC080D12),
-                      padding: EdgeInsets.fromLTRB(pad, 10, pad, pad),
+                      color: const Color(0xCC0E0F13),
+                      padding: EdgeInsets.fromLTRB(
+                        pad + insets.left,
+                        10,
+                        pad + insets.right,
+                        pad + insets.bottom,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -603,7 +611,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             value: posMs.toDouble(),
                             min: 0,
                             max: durMs > 0 ? durMs.toDouble() : 1,
-                            activeColor: const Color(0xFF50E3B0),
+                            activeColor: kAccent,
                             inactiveColor: Colors.white24,
                             onChanged: durMs > 0
                                 ? (v) => unawaited(
@@ -640,7 +648,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                       _state.playing
                                           ? Icons.pause_circle_filled_rounded
                                           : Icons.play_circle_fill_rounded,
-                                      color: const Color(0xFF50E3B0),
+                                      color: kAccent,
                                     ),
                                   ),
                                   IconButton(

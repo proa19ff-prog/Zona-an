@@ -457,11 +457,13 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "catalog-db",
+ "jni",
  "librqbit",
  "p2p-proxy",
  "plugin-client",
  "reqwest",
  "rusqlite",
+ "rustls-platform-verifier",
  "serde",
  "serde_json",
  "tempfile",

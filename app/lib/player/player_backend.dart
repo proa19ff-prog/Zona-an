@@ -15,6 +15,27 @@ class MediaSource {
     this.headers = const {},
   });
 
+  factory MediaSource.direct(String input, {int positionMs = 0}) {
+    final raw = input.trim();
+    final parsed = Uri.tryParse(raw);
+    final address = raw.contains('://');
+    // History keys are included in backups. Do not persist possible credentials.
+    final privateAddress =
+        address &&
+        (parsed == null ||
+            parsed.userInfo.isNotEmpty ||
+            parsed.hasQuery ||
+            parsed.hasFragment);
+    return MediaSource(
+      uri: raw,
+      title: address
+          ? (parsed?.host.isNotEmpty == true ? parsed!.host : 'Видео')
+          : raw.split(RegExp(r'[\\/]')).last,
+      mediaId: privateAddress ? '' : raw,
+      resumePosition: Duration(milliseconds: positionMs),
+    );
+  }
+
   final String uri;
   final String title;
   final String sourceId;

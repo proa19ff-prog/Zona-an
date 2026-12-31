@@ -115,6 +115,25 @@ class _FakePlayerBackend implements PlayerBackend {
 }
 
 void main() {
+  test(
+    'Direct playback keeps credentials out of history and notifications',
+    () {
+      for (final url in [
+        'https://example.invalid/video?token=test',
+        'https://test:secret@example.invalid/video',
+        'https://example.invalid/watch#token',
+      ]) {
+        final source = MediaSource.direct(url);
+        expect(source.uri, url);
+        expect(source.title, 'example.invalid');
+        expect(source.mediaId, isEmpty);
+      }
+      final local = MediaSource.direct(r'C:\Movies\demo.mp4', positionMs: 1234);
+      expect(local.mediaId, local.uri);
+      expect(local.title, 'demo.mp4');
+      expect(local.resumePosition.inMilliseconds, 1234);
+    },
+  );
   for (final (label, size, tv) in [
     ('phone', const Size(360, 640), false),
     ('desktop', const Size(1280, 720), false),
@@ -126,8 +145,10 @@ void main() {
       await tester.pumpWidget(ZonanApp(tv: tv, enableAutoCore: false));
       await tester.pumpAndSettle();
       expect(find.text('Zonan'), findsOneWidget);
-      expect(find.text('Каталог'), findsOneWidget);
-      expect(find.text('Полки'), findsOneWidget);
+      final mobile = label == 'phone';
+      expect(find.text(mobile ? 'Главная' : 'Каталог'), findsOneWidget);
+      expect(find.text(mobile ? 'Моё' : 'Полки'), findsOneWidget);
+      expect(find.text('Баланс'), findsNothing);
       expect(find.text('Настройки'), findsOneWidget);
       expect(tester.takeException(), isNull);
       expect(tester.binding.hasScheduledFrame, isFalse);

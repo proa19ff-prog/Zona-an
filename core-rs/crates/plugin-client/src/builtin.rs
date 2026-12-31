@@ -45,6 +45,10 @@ fn local_meta(v: &Video) -> Value {
     if let Some(year) = v.info.year {
         meta["year"] = year.into()
     }
+    if let Some(quality) = &v.info.quality {
+        meta["quality"] = json!(quality);
+    }
+    meta["hdr"] = json!(v.info.hdr);
     if let (Some(s), Some(e)) = (v.info.season, v.info.episode) {
         meta["season"] = s.into();
         meta["episode"] = e.into()
@@ -92,7 +96,13 @@ fn films() -> [Value; 2] {
             "description":"Девушка отправляется на поиски пропавшего дракона, которого когда-то спасла.",
             "genres":["animation","fantasy"],"official_url":"https://durian.blender.org/about/",
             "attribution":"© 2010 Blender Foundation / durian.blender.org","license":"CC BY 3.0"}),
-    ]
+    ].map(|mut item| {
+        let variants = streams(item["id"].as_str().unwrap_or_default());
+        item["quality"] = variants[0]["quality"].clone();
+        item["qualities"] = variants.as_array().into_iter().flatten()
+            .map(|s| s["quality"].clone()).collect::<Value>();
+        item
+    })
 }
 /// Only STORE members with verified offsets. No extraction or arbitrary ZIP paths.
 fn streams(id: &str) -> Value {

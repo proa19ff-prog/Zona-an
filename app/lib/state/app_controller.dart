@@ -18,6 +18,7 @@ class CatalogEntry {
     this.season,
     this.episode,
     this.quality,
+    this.qualities = const [],
     this.hdr = false,
     this.officialUrl,
     this.attribution,
@@ -34,6 +35,35 @@ class CatalogEntry {
   final int? season;
   final int? episode;
   final String? quality;
+  final List<String> qualities;
+
+  String get compactCaption => [
+    if (season != null && episode != null)
+      'S${season}E$episode'
+    else if (year != null)
+      '$year',
+    if (quality != null && source != 'open-demo')
+      quality!
+    else if (genres.isNotEmpty)
+      _genreLabel(genres.last),
+    if (hdr) 'HDR',
+  ].join('  ·  ');
+
+  static String _genreLabel(String genre) => switch (genre) {
+    'animation' => 'Анимация',
+    'fantasy' => 'Фэнтези',
+    'comedy' => 'Комедия',
+    _ => genre,
+  };
+
+  String get caption => [
+    if (year != null) '$year',
+    if (season != null) 'Сезон $season',
+    if (episode != null) 'Серия $episode',
+    for (final genre in genres.reversed) _genreLabel(genre),
+    if (source != 'open-demo' && quality != null) quality!,
+    if (hdr) 'HDR',
+  ].join('  ·  ');
   final bool hdr;
   final String? officialUrl;
   final String? attribution;
@@ -70,6 +100,8 @@ class CatalogEntry {
     season: (json['season'] as num?)?.toInt(),
     episode: (json['episode'] as num?)?.toInt(),
     quality: json['quality'] as String?,
+    qualities:
+        (json['qualities'] as List?)?.whereType<String>().toList() ?? const [],
     hdr: json['hdr'] as bool? ?? false,
     officialUrl: json['official_url'] as String?,
     attribution: json['attribution'] as String?,
@@ -98,10 +130,30 @@ class AppController extends ChangeNotifier {
 
   int tabIndex = 0;
   AppThemeMode themeMode = AppThemeMode.dark;
+  bool? _compactCatalog;
+  // Keep the original default until the viewer explicitly chooses a layout.
+  bool get compactCatalog =>
+      _compactCatalog ??
+      (localMovies.length + localSeries.length + demoItems.length > 2);
+
+  void toggleCatalogLayout() {
+    final next = !compactCatalog;
+    _compactCatalog = next;
+    _saveSetting('catalog_layout', next ? 'compact' : 'large');
+    notifyListeners();
+  }
+
   PlaybackProfile profile = PlaybackProfile.balanced;
   bool normalizeVolume = false;
   bool portableMode = false;
   String searchQuery = '';
+  bool searchOpen = false;
+  void toggleSearch() {
+    searchOpen = !searchOpen;
+    if (!searchOpen) searchQuery = '';
+    notifyListeners();
+  }
+
   String? qualityFilter;
   bool hdrOnly = false;
   String? languageFilter;
@@ -143,8 +195,20 @@ class AppController extends ChangeNotifier {
   bool get effectiveNormalizeVolume =>
       normalizeVolume && profile.allowVolumeNormalization;
 
+  Iterable<CatalogEntry> get library =>
+      localMovies.followedBy(localSeries).followedBy(demoItems);
+  CatalogEntry? lookup(String source, String id) =>
+      library.where((e) => e.source == source && e.id == id).firstOrNull;
+  bool get filtered => qualityFilter != null || hdrOnly;
+  void applyFilters(String? quality, bool hdr, {bool clearSearch = false}) {
+    qualityFilter = quality;
+    hdrOnly = hdr;
+    if (clearSearch) searchQuery = '';
+    notifyListeners();
+  }
+
   List<CatalogEntry> get allCatalogItems {
-    final all = [...demoItems, ...localMovies, ...localSeries];
+    final all = library;
     final q = searchQuery.trim().toLowerCase();
     return all
         .where((item) {
@@ -153,6 +217,7 @@ class AppController extends ChangeNotifier {
           }
           if (hdrOnly && !item.hdr) return false;
           if (qualityFilter != null &&
+              !item.qualities.contains(qualityFilter) &&
               (item.quality ?? '').toLowerCase() !=
                   qualityFilter!.toLowerCase()) {
             return false;
@@ -169,6 +234,11 @@ class AppController extends ChangeNotifier {
       final info = c.ping();
       portableMode = info['portable'] as bool? ?? false;
       themeMode = AppThemeMode.fromId(c.getSetting('theme'));
+      _compactCatalog = switch (c.getSetting('catalog_layout')) {
+        'compact' => true,
+        'large' => false,
+        _ => null,
+      };
       final savedProfile = c.getSetting('profile');
       if (savedProfile != null) {
         profile =
@@ -229,16 +299,6 @@ class AppController extends ChangeNotifier {
 
   void setSearch(String query) {
     searchQuery = query;
-    notifyListeners();
-  }
-
-  void setQualityFilter(String? quality) {
-    qualityFilter = qualityFilter == quality ? null : quality;
-    notifyListeners();
-  }
-
-  void setHdrOnly(bool value) {
-    hdrOnly = value;
     notifyListeners();
   }
 

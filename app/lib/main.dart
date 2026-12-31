@@ -51,6 +51,7 @@ class _ZonanAppState extends State<ZonanApp> {
   late final AppController _controller;
   late final AndroidPlatformBridge _platform;
   bool _ownsCore = false;
+  final _themes = <AppThemeMode, ThemeData>{};
 
   @override
   void initState() {
@@ -142,19 +143,16 @@ class _ZonanAppState extends State<ZonanApp> {
     }
   }
 
-  Future<void> _openDirectPath(BuildContext ctx, String raw) async {
+  Future<void> _openDirectPath(
+    BuildContext ctx,
+    String raw, {
+    int positionMs = 0,
+  }) async {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
-    final isUrl =
-        trimmed.startsWith('http://') || trimmed.startsWith('https://');
     await _launchPlayer(
       ctx,
-      MediaSource(
-        uri: trimmed,
-        title: isUrl ? trimmed : trimmed.split(RegExp(r'[\\/]')).last,
-        sourceId: 'direct',
-        mediaId: trimmed,
-      ),
+      MediaSource.direct(trimmed, positionMs: positionMs),
     );
   }
 
@@ -168,7 +166,16 @@ class _ZonanAppState extends State<ZonanApp> {
         kind: entry.kind,
         id: entry.id,
       );
-    } catch (_) {}
+    } catch (_) {
+      if (ctx.mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          const SnackBar(
+            content: Text('Не удалось получить варианты просмотра'),
+          ),
+        );
+      }
+      return;
+    }
     if (!ctx.mounted) return;
     await Navigator.of(ctx).push(
       MaterialPageRoute<void>(
@@ -217,7 +224,11 @@ class _ZonanAppState extends State<ZonanApp> {
           scopeKey: entry.scopeKey,
           mime: session.mime,
           sessionId: session.sessionId,
-          resumePosition: Duration(milliseconds: saved?.positionMs ?? 0),
+          resumePosition: Duration(
+            milliseconds: saved != null && saved.durationMs != saved.positionMs
+                ? saved.positionMs
+                : 0,
+          ),
         ),
       );
     } catch (e) {
@@ -230,12 +241,34 @@ class _ZonanAppState extends State<ZonanApp> {
   }
 
   void _resume(BuildContext ctx, String source, String id, int positionMs) {
-    final match = _controller.allCatalogItems
-        .where((e) => e.source == source && e.id == id)
-        .firstOrNull;
-    if (match != null) {
-      unawaited(_openEntry(ctx, match));
+    if (source == 'direct') {
+      unawaited(_openDirectPath(ctx, id, positionMs: positionMs));
+      return;
     }
+    final entry = _controller.lookup(source, id);
+    if (entry != null) {
+      try {
+        final streams = _core?.streams(
+          source: source,
+          kind: entry.kind,
+          id: id,
+        );
+        if (streams != null && streams.isNotEmpty) {
+          final preferred = streams
+              .where((s) => s['quality'] == _controller.qualityFilter)
+              .firstOrNull;
+          unawaited(_playStream(ctx, entry, preferred ?? streams.first));
+          return;
+        }
+      } catch (_) {
+        // Keep the error local to the current screen.
+      }
+    }
+    ScaffoldMessenger.of(ctx).showSnackBar(
+      const SnackBar(
+        content: Text('Видео недоступно. Проверьте источник в настройках.'),
+      ),
+    );
   }
 
   @override
@@ -246,7 +279,10 @@ class _ZonanAppState extends State<ZonanApp> {
         return MaterialApp(
           title: 'Zonan',
           debugShowCheckedModeBanner: false,
-          theme: buildZonanTheme(_controller.themeMode),
+          theme: _themes.putIfAbsent(
+            _controller.themeMode,
+            () => buildZonanTheme(_controller.themeMode),
+          ),
           home: Builder(
             builder: (homeCtx) {
               if (widget.tv) {

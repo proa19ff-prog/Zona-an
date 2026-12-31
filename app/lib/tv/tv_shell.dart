@@ -33,7 +33,8 @@ class TvShell extends StatelessWidget {
       0 => CatalogGridView(
         controller: controller,
         onOpenEntry: onOpenEntry,
-        onOpenDirectPath: onOpenDirectPath,
+        onResume: onResume,
+
         tv: true,
       ),
       1 => ShelvesView(controller: controller, onResume: onResume),
@@ -101,23 +102,9 @@ class TvShell extends StatelessWidget {
                         ),
                       ),
                     ),
-                  TvFocusFrame(
-                    onPressed: () =>
-                        controller.setProfile(controller.profile.next),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surface,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        controller.profile.label,
-                        style: const TextStyle(fontSize: 15),
-                      ),
-                    ),
+                  CatalogTools(
+                    controller: controller,
+                    onOpenDirectPath: onOpenDirectPath,
                   ),
                 ],
               ),

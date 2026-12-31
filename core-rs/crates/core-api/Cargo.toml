@@ -26,6 +26,10 @@ tokio.workspace = true
 uuid.workspace = true
 watch-party = { path = "../watch-party", optional = true }
 
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22.5"
+rustls-platform-verifier = "0.7.1"
+
 [dev-dependencies]
 tokio.workspace = true
 reqwest.workspace = true

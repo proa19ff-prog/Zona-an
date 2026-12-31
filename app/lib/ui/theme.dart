@@ -20,9 +20,9 @@ enum AppThemeMode {
   };
 }
 
-const kAccent = Color(0xFF50E3B0);
-const kDarkBg = Color(0xFF0C141A);
-const kDarkSurface = Color(0xFF141E26);
+const kAccent = Color(0xFFFF7B46);
+const kDarkBg = Color(0xFF0E0F13);
+const kDarkSurface = Color(0xFF1C1D23);
 const kOledBg = Color(0xFF000000);
 const kOledSurface = Color(0xFF0B0E11);
 const kLightBg = Color(0xFFF3F6F8);
@@ -36,7 +36,7 @@ ThemeData buildZonanTheme(AppThemeMode mode) {
       kDarkBg,
       kDarkSurface,
       Colors.white,
-      const Color(0xFF263844),
+      const Color(0xFF303137),
     ),
     AppThemeMode.oled => (
       Brightness.dark,
@@ -53,7 +53,7 @@ ThemeData buildZonanTheme(AppThemeMode mode) {
       const Color(0xFFD0DAE1),
     ),
   };
-  final accent = mode == AppThemeMode.light ? const Color(0xFF0B8A63) : kAccent;
+  final accent = mode == AppThemeMode.light ? const Color(0xFFB63B10) : kAccent;
 
   return ThemeData(
     useMaterial3: true,
@@ -64,15 +64,52 @@ ThemeData buildZonanTheme(AppThemeMode mode) {
       primary: accent,
       onPrimary: mode == AppThemeMode.light
           ? Colors.white
-          : const Color(0xFF061611),
+          : const Color(0xFF221006),
       secondary: accent,
       onSecondary: mode == AppThemeMode.light
           ? Colors.white
-          : const Color(0xFF061611),
+          : const Color(0xFF221006),
       error: const Color(0xFFE57373),
       onError: Colors.black,
+      primaryContainer: accent.withValues(alpha: .17),
+      onPrimaryContainer: accent,
+      secondaryContainer: accent.withValues(alpha: .17),
+      onSecondaryContainer: accent,
       surface: surface,
+      surfaceContainer: surface,
+      surfaceContainerHigh: surface,
+      outline: border,
+      outlineVariant: border,
       onSurface: onSurface,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: bg,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: surface,
+      selectedColor: accent,
+      labelStyle: TextStyle(fontWeight: FontWeight.w600, color: onSurface),
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      showCheckmark: false,
+      secondaryLabelStyle: TextStyle(
+        color: brightness == Brightness.dark ? Colors.black : Colors.white,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: surface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: bg,
+      showDragHandle: true,
     ),
     cardTheme: CardThemeData(
       color: surface,

@@ -54,7 +54,7 @@ fn query(search: &str) -> Request {
 #[tokio::test]
 async fn exactly_two_builtins_conform() -> Result<()> {
     let tmp = tempfile::tempdir()?;
-    std::fs::write(tmp.path().join("Demo (2010).mp4"), b"movie")?;
+    std::fs::write(tmp.path().join("Demo (2010) 1080p HDR.mp4"), b"movie")?;
     let library = Library::new(Catalog::open(tmp.path())?);
     library.scan(tmp.path()).await?;
     let adapters = builtins(library.clone());
@@ -71,6 +71,12 @@ async fn exactly_two_builtins_conform() -> Result<()> {
         );
         for item in entries.as_array().context("catalog")? {
             let id = item["id"].as_str().context("missing id")?;
+            if name == "local-library" {
+                assert_eq!(item["quality"], "1080p");
+                assert_eq!(item["hdr"], true);
+            } else if id == "big-buck-bunny" {
+                assert_eq!(item["qualities"], json!(["360p", "180p"]));
+            }
             for req in [
                 Request::Meta(Kind::Movie, id.into()),
                 Request::Streams(Kind::Movie, id.into()),

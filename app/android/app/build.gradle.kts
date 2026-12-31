@@ -4,6 +4,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = uri("https://raw.githubusercontent.com/rustls/rustls-platform-verifier/maven-archive/android-release-support/maven/") }
+        }
+        filter { includeModule("org.rustls", "rustls-platform-verifier") }
+    }
+}
+
+dependencies {
+    // Match rustls-platform-verifier-android in core-rs/Cargo.lock.
+    implementation("org.rustls:rustls-platform-verifier:0.2.0")
+}
+
 android {
     namespace = "org.zonan.zonan"
     compileSdk = flutter.compileSdkVersion
@@ -30,6 +44,10 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    buildTypes.getByName("release") {
+        proguardFiles("verifier.pro")
     }
 
     // Release outputs are unsigned until the distribution pipeline (stage 4).

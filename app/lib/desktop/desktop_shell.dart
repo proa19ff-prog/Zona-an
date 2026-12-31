@@ -25,7 +25,7 @@ class DesktopShell extends StatelessWidget {
       0 => CatalogGridView(
         controller: controller,
         onOpenEntry: onOpenEntry,
-        onOpenDirectPath: onOpenDirectPath,
+        onResume: onResume,
       ),
       1 => ShelvesView(controller: controller, onResume: onResume),
       _ => SettingsView(controller: controller),
@@ -71,11 +71,10 @@ class DesktopShell extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      _DesktopTopBar(
+                      CatalogHeader(
                         controller: controller,
                         onOpenDirectPath: onOpenDirectPath,
                       ),
-                      const Divider(height: 1),
                       Expanded(child: body),
                     ],
                   ),
@@ -95,78 +94,6 @@ class DesktopShell extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DesktopTopBar extends StatefulWidget {
-  const _DesktopTopBar({
-    required this.controller,
-    required this.onOpenDirectPath,
-  });
-
-  final AppController controller;
-  final ValueChanged<String> onOpenDirectPath;
-
-  @override
-  State<_DesktopTopBar> createState() => _DesktopTopBarState();
-}
-
-class _DesktopTopBarState extends State<_DesktopTopBar> {
-  final _ctrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = widget.controller;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          const Text(
-            'Zonan',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: TextField(
-              controller: _ctrl,
-              onSubmitted: widget.onOpenDirectPath,
-              decoration: const InputDecoration(
-                hintText: 'Открыть файл, HTTPS URL или поток…',
-                isDense: true,
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            onPressed: () => widget.onOpenDirectPath(_ctrl.text),
-            icon: const Icon(Icons.play_arrow_rounded, size: 18),
-            label: const Text('Открыть'),
-          ),
-          const SizedBox(width: 8),
-          ActionChip(
-            avatar: Icon(
-              c.profile.name == 'potato'
-                  ? Icons.bolt_rounded
-                  : Icons.tune_rounded,
-              size: 16,
-            ),
-            label: Text(c.profile.label),
-            onPressed: () => c.setProfile(c.profile.next),
-          ),
         ],
       ),
     );

@@ -14,6 +14,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private external fun initTls(application: Context)
+
     private var platformChannel: MethodChannel? = null
     private var receiverRegistered = false
 
@@ -64,7 +66,15 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "getDataDir" -> {
-                    result.success("${filesDir.absolutePath}/zonan_data")
+                    try {
+                        System.loadLibrary("core_api")
+                        initTls(applicationContext)
+                        result.success("${filesDir.absolutePath}/zonan_data")
+                    } catch (e: LinkageError) {
+                        result.error("core_load", e.message, null)
+                    } catch (e: RuntimeException) {
+                        result.error("tls_init", e.message, null)
+                    }
                 }
                 else -> result.notImplemented()
             }

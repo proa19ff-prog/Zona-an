@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../state/app_controller.dart';
+import 'artwork.dart';
 
 class TitleCardScreen extends StatelessWidget {
   const TitleCardScreen({
@@ -21,143 +22,191 @@ class TitleCardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bookmarked = controller.isBookmarked(entry);
-
+    final theme = Theme.of(context);
+    final resume = controller.continueShelf.any(
+      (p) => p.source == entry.source && p.id == entry.id,
+    );
+    final preferred =
+        streams
+            .where((s) => s['quality'] == controller.qualityFilter)
+            .firstOrNull ??
+        streams.firstOrNull;
+    final pad = tv ? 46.0 : 20.0;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(entry.title),
-        actions: [
-          IconButton(
-            tooltip: bookmarked ? 'Убрать из закладок' : 'В закладки',
-            onPressed: () => controller.toggleBookmark(entry),
-            icon: Icon(
-              bookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
-              color: bookmarked ? scheme.primary : null,
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.all(tv ? 36 : 20),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: tv ? 160 : 112,
-                height: tv ? 224 : 160,
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Theme.of(context).dividerColor),
-                ),
-                child: Icon(
-                  Icons.movie_creation_outlined,
-                  size: tv ? 56 : 40,
-                  color: scheme.primary,
-                ),
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.only(bottom: pad),
+          children: [
+            SizedBox(
+              height: (MediaQuery.sizeOf(context).width * .88).clamp(
+                265.0,
+                430.0,
               ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.title,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Artwork(entry),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black26,
+                          Colors.transparent,
+                          theme.scaffoldBackgroundColor,
+                        ],
+                        stops: const [0, .5, 1],
+                      ),
                     ),
-                    if (entry.badgeLine.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        entry.badgeLine,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: scheme.primary),
+                  ),
+                  Positioned(
+                    top: 8,
+                    left: 10,
+                    child: IconButton(
+                      tooltip: 'Назад',
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const CircleAvatar(
+                        radius: 19,
+                        backgroundColor: Color(0x940B0B0D),
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                        ),
                       ),
-                    ],
-                    if (entry.description.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Text(entry.description),
-                    ],
-                    if (entry.attribution != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        entry.attribution!,
-                        style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 10,
+                    child: ListenableBuilder(
+                      listenable: controller,
+                      builder: (_, _) => BookmarkButton(entry, controller),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    entry.title,
+                    style: TextStyle(
+                      fontSize: tv ? 42 : 34,
+                      letterSpacing: -.9,
+                      fontWeight: FontWeight.w900,
+                      height: 1.04,
+                    ),
+                  ),
+                  if (entry.caption.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      entry.caption,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: .75,
+                        ),
                       ),
-                    ],
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      children: [
-                        if (streams.isNotEmpty)
-                          FilledButton.icon(
-                            onPressed: () => onPlayStream(streams.first),
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            label: const Text('Смотреть'),
-                          ),
-                        if (entry.officialUrl != null)
-                          OutlinedButton.icon(
-                            onPressed: () async {
-                              await Clipboard.setData(
-                                ClipboardData(text: entry.officialUrl!),
-                              );
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Официальная ссылка скопирована',
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.open_in_new_rounded),
-                            label: const Text('Открыть официально'),
-                          ),
-                      ],
                     ),
                   ],
-                ),
+                  const SizedBox(height: 20),
+                  if (preferred != null)
+                    FilledButton.icon(
+                      autofocus: tv,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 54),
+                      ),
+                      onPressed: () => onPlayStream(preferred),
+                      icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                      label: Text(
+                        [
+                          resume ? 'Продолжить' : 'Смотреть',
+                          if (preferred['quality'] != null &&
+                              preferred['quality'] != 'unknown')
+                            preferred['quality'],
+                        ].join('   ·   '),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    )
+                  else
+                    const Text('Видео недоступно'),
+                  if (entry.description.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(
+                      entry.description,
+                      style: const TextStyle(fontSize: 16, height: 1.46),
+                    ),
+                  ],
+                  if (streams.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      'Варианты просмотра',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    for (final stream in streams)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.play_circle_outline_rounded),
+                        title: Text(
+                          [
+                            if (stream['quality'] != null &&
+                                stream['quality'] != 'unknown')
+                              stream['quality'],
+                            (stream['extension'] ?? 'Видео')
+                                .toString()
+                                .toUpperCase(),
+                            if (stream['codec'] != null &&
+                                stream['codec'] != 'unknown')
+                              stream['codec'],
+                          ].join('  ·  '),
+                        ),
+                        trailing: stream['size_bytes'] is num
+                            ? Text(
+                                '${((stream['size_bytes'] as num) / 1048576).toStringAsFixed(1)} МиБ',
+                              )
+                            : null,
+                        onTap: () => onPlayStream(stream),
+                      ),
+                  ],
+                  const Divider(height: 28),
+                  if (entry.attribution != null)
+                    Text(
+                      [entry.attribution, ?entry.license].join('  ·  '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  if (entry.officialUrl != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: entry.officialUrl!),
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Ссылка скопирована'),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.link_rounded),
+                        label: const Text('Скопировать ссылку на сайт фильма'),
+                      ),
+                    ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Доступные потоки',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 10),
-          if (streams.isEmpty)
-            const Text('Потоки отсутствуют')
-          else
-            for (final s in streams)
-              Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: Icon(
-                    Icons.high_quality_rounded,
-                    color: scheme.primary,
-                  ),
-                  title: Text(
-                    '${s['quality'] ?? 'unknown'} · ${(s['extension'] ?? '').toString().toUpperCase()}',
-                  ),
-                  subtitle: Text(
-                    'Источник: ${s['kind'] ?? ''}'
-                    '${s['codec'] != null ? ' · ${s['codec']}' : ''}'
-                    '${s['size_bytes'] is num ? ' · ${(((s['size_bytes'] as num) / (1024 * 1024))).toStringAsFixed(1)} МиБ' : ''}',
-                  ),
-                  trailing: FilledButton(
-                    onPressed: () => onPlayStream(s),
-                    child: const Text('Запустить'),
-                  ),
-                ),
-              ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
