@@ -47,7 +47,23 @@ class MobileShell extends StatelessWidget {
           ),
         ],
       ),
-      body: body,
+      body: Column(
+        children: [
+          Expanded(child: body),
+          if (controller.statusMessage != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              color: scheme.surface,
+              child: Text(
+                controller.statusMessage!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: controller.tabIndex,
         onDestinationSelected: controller.setTab,

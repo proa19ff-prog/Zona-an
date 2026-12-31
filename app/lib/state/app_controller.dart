@@ -82,7 +82,19 @@ class AppController extends ChangeNotifier {
     _loadInitial();
   }
 
-  final CoreBridge? core;
+  CoreBridge? core;
+
+  void attachCore(CoreBridge next) {
+    core = next;
+    statusMessage = null;
+    _loadInitial();
+    notifyListeners();
+  }
+
+  void setStatus(String message) {
+    statusMessage = message;
+    notifyListeners();
+  }
 
   int tabIndex = 0;
   AppThemeMode themeMode = AppThemeMode.dark;

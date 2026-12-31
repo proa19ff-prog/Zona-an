@@ -61,6 +61,11 @@ class AndroidPlatformBridge {
     await _channel.invokeMethod<void>('setKeepScreenOn', {'enabled': enabled});
   }
 
+  Future<String?> getDataDir() async {
+    if (!Platform.isAndroid) return null;
+    return _channel.invokeMethod<String>('getDataDir');
+  }
+
   void dispose() {
     if (Platform.isAndroid) {
       _channel.setMethodCallHandler(null);

@@ -63,6 +63,9 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(null)
                 }
+                "getDataDir" -> {
+                    result.success("${filesDir.absolutePath}/zonan_data")
+                }
                 else -> result.notImplemented()
             }
         }

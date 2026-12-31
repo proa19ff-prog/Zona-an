@@ -64,13 +64,42 @@ class _ZonanAppState extends State<ZonanApp> {
     );
     if (widget.core != null) {
       _core = widget.core;
-    } else if (widget.enableAutoCore) {
-      try {
-        _core = NativeCoreBridge.open();
-        _ownsCore = true;
-      } catch (_) {}
+      _controller = AppController(core: _core);
+    } else {
+      _controller = AppController();
+      if (widget.enableAutoCore) {
+        if (Platform.isAndroid) {
+          unawaited(_initAndroidCore());
+        } else {
+          try {
+            final opened = NativeCoreBridge.open();
+            _core = opened;
+            _ownsCore = true;
+            _controller.attachCore(opened);
+          } catch (e) {
+            _controller.setStatus('Ошибка запуска ядра: $e');
+          }
+        }
+      }
     }
-    _controller = AppController(core: _core);
+  }
+
+  Future<void> _initAndroidCore() async {
+    try {
+      final dir = await _platform.getDataDir();
+      final opened = NativeCoreBridge.open(dataDir: dir);
+      if (!mounted) {
+        opened.dispose();
+        return;
+      }
+      _core = opened;
+      _ownsCore = true;
+      _controller.attachCore(opened);
+    } catch (e) {
+      if (mounted) {
+        _controller.setStatus('Ошибка запуска ядра: $e');
+      }
+    }
   }
 
   @override
